@@ -1,6 +1,22 @@
-# 🎮 童年游戏厅 v2.1
+# 🎮 童年游戏厅 v2.1.1
 
 让家里的安卓电视，变成全家都能玩的复古游戏厅。
+
+## v2.1.1 更新内容（2026-12-02）
+
+修复在部分 Android 14 电视上“打开偶尔灰屏、卡住很久”的问题。
+
+- **灰屏**：启动窗口改用与大厅一致的深色主题（#100f0c），Android 12+ 不再出现系统默认的浅灰／白启动画面。
+- **卡住**：更新检查改为原生后台线程 + 超时控制，GitHub 不通或很慢时不再阻塞界面；启动阶段改为首帧后静默检查。
+- **兜底**：WebView 渲染进程被系统回收后自动重建界面，不再永久停在灰／白画面。
+- **启动负载**：jsnes（165KB）改为按需加载，证书库初始化移出主线程。
+- **体积**：APK 92.3MB → 24.5MB（arm64）／22.8MB（arm32），安装后占用约 330MB → 33MB。仅服务 9 款扩展街机的 4 个 FBNeo 内核不再默认打包。
+
+> ⚠️ **签名变更**：v2.1.1 使用新的发布密钥，与 v2.1.0 及更早版本签名不同，**无法覆盖安装**。
+> 升级前请在大厅内导出存档备份，卸载旧版后安装新版，再恢复备份并重新导入资源包。
+
+验证范围：电脑检查与 Android 17 x86_64 模拟器（arm64 原生桥）冷启动、断网可用性、NES 游戏运行；
+目标电视实机、全部游戏与实体手柄尚未复测。
 
 ## v2.1 更新内容
 
@@ -37,8 +53,8 @@
 
 支持 Android 5.0（API 21）及以上的 ARM 电视或盒子：
 
-- [下载 32 位游戏厅 APK](https://github.com/TT-csk/childhood-arcade/releases/download/v2.1.0/childhood-arcade-2.1.0-arm32.apk)
-- [下载 64 位游戏厅 APK](https://github.com/TT-csk/childhood-arcade/releases/download/v2.1.0/childhood-arcade-2.1.0-arm64.apk)
+- [下载 32 位游戏厅 APK](https://github.com/duhuangwen/childhood-arcade/releases/download/v2.1.1/childhood-arcade-2.1.1-arm32.apk)
+- [下载 64 位游戏厅 APK](https://github.com/duhuangwen/childhood-arcade/releases/download/v2.1.1/childhood-arcade-2.1.1-arm64.apk)
 - [下载游戏资源包 v2.0（本版沿用）](https://github.com/TT-csk/childhood-arcade/releases/download/v2.0.0/childhood-arcade-games-2.0.0.zip)
 - [查看版本附件及文件校验值](https://github.com/TT-csk/childhood-arcade/releases/tag/v2.1.0)
 

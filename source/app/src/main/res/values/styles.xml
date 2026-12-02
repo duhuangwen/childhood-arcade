@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- 启动窗口与大厅底色一致（#100f0c），避免冷启动时出现系统默认的浅灰/白屏。 -->
+  <style name="ArcadeTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/arcade_background</item>
+    <item name="android:colorBackground">@color/arcade_background</item>
+  </style>
+</resources>

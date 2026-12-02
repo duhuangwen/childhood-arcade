@@ -20,7 +20,12 @@ import java.util.Enumeration;
 
 final class HallUpdates {
     private static volatile SSLSocketFactory compatibleTls;
-    static void configureTls(Activity a){try{
+    private static volatile android.content.Context appContext;
+    private static volatile boolean tlsReady;
+    /** 只记住 Context，代价极小；真正的证书库初始化推迟到后台线程第一次联网时。 */
+    static void attach(android.content.Context c){if(c!=null)appContext=c.getApplicationContext();}
+    private static synchronized void ensureTls(){if(tlsReady||appContext==null)return;tlsReady=true;configureTls(appContext);}
+    static void configureTls(android.content.Context a){try{
         TrustManagerFactory system=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());system.init((KeyStore)null);
         KeyStore extra=KeyStore.getInstance(KeyStore.getDefaultType());extra.load(null,null);try(InputStream in=a.getAssets().open("isrg-root-x1.pem")){extra.setCertificateEntry("isrg-root-x1",CertificateFactory.getInstance("X.509").generateCertificate(in));}
         TrustManagerFactory supplemental=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());supplemental.init(extra);
@@ -104,14 +109,14 @@ final class HallUpdates {
     }
     static long downloadFile(String address,File file,long max)throws Exception{return downloadFile(address,file,max,null);}
     static long downloadFile(String address,File file,long max,Progress progress)throws Exception{
-        URL url=new URL(address);if(!url.getProtocol().equals("https"))throw new IOException("仅接受HTTPS下载");
+        ensureTls();URL url=new URL(address);if(!url.getProtocol().equals("https"))throw new IOException("仅接受HTTPS下载");
         for(int redirect=0;redirect<6;redirect++){HttpsURLConnection c=connect(url);c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setInstanceFollowRedirects(false);try{int code=c.getResponseCode();if(code>=300&&code<400){URL next=new URL(url,c.getHeaderField("Location"));if(!next.getProtocol().equals("https"))throw new IOException("不安全重定向");url=next;continue;}if(code!=200)throw new IOException("下载失败："+code);long total=0,last=0;try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(file)){byte[] buf=new byte[32768];int n;while((n=in.read(buf))!=-1){if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("下载已中断");total+=n;if(total>max)throw new IOException("下载文件超过限制");out.write(buf,0,n);if(progress!=null&&(total-last>=524288||total==max)){progress.received(total,max);last=total;}}out.getFD().sync();}return total;}finally{c.disconnect();}}
         throw new IOException("下载重定向次数过多");
     }
     static String fileDigest(File file)throws Exception{return streamDigest(new FileInputStream(file));}
     static String streamDigest(InputStream source)throws Exception{MessageDigest md=MessageDigest.getInstance("SHA-256");try(InputStream in=source){byte[] buf=new byte[32768];int n;while((n=in.read(buf))!=-1)md.update(buf,0,n);}StringBuilder s=new StringBuilder();for(byte b:md.digest())s.append(String.format("%02x",b&255));return s.toString();}
     static byte[] download(String address,int max)throws Exception{
-        URL url=new URL(address);if(!url.getProtocol().equals("https"))throw new IOException("仅接受HTTPS下载");
+        ensureTls();URL url=new URL(address);if(!url.getProtocol().equals("https"))throw new IOException("仅接受HTTPS下载");
         for(int redirect=0;redirect<6;redirect++){HttpsURLConnection c=connect(url);c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setInstanceFollowRedirects(false);try{int code=c.getResponseCode();if(code>=300&&code<400){URL next=new URL(url,c.getHeaderField("Location"));if(!next.getProtocol().equals("https"))throw new IOException("不安全的重定向");url=next;continue;}if(code!=200)throw new IOException("下载失败："+code);if(c.getContentLength()>max)throw new IOException("下载文件过大");try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[32768];int n;while((n=in.read(buf))!=-1){if(out.size()+n>max)throw new IOException("下载文件超过限制");out.write(buf,0,n);}return out.toByteArray();}}finally{c.disconnect();}}
         throw new IOException("下载重定向次数过多");
     }

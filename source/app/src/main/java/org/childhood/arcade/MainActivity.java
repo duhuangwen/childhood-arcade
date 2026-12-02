@@ -55,7 +55,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        HallUpdates.configureTls(this);
+        HallUpdates.attach(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemUI();
         storeDir=new File(getFilesDir(),"store");
@@ -78,22 +78,7 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
         settings.setTextZoom(100);
         web.setBackgroundColor(0x00000000);
         web.addJavascriptInterface(new Bridge(),"NativeArcade");
-        web.setWebViewClient(new WebViewClient(){
-            @Override public boolean shouldOverrideUrlLoading(WebView v,String url){return !(url.startsWith("file:///android_asset/")||url.startsWith("https://appassets.androidplatform.net/assets/"));}
-            @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest request){
-                String address=request.getUrl().toString();
-                if(address.startsWith("https://appassets.androidplatform.net/assets/")){
-                    String asset=request.getUrl().getPath().substring("/assets/".length());
-                    if(asset.contains("..")||asset.startsWith("/"))return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
-                    String mime=asset.endsWith(".js")?"text/javascript":asset.endsWith(".css")?"text/css":asset.endsWith(".html")?"text/html":asset.endsWith(".wasm")?"application/wasm":asset.endsWith(".svg")?"image/svg+xml":asset.endsWith(".png")?"image/png":asset.endsWith(".ttf")?"font/ttf":"application/octet-stream";
-                    try{return new WebResourceResponse(mime,(mime.startsWith("text/")?"UTF-8":null),getAssets().open(asset));}catch(IOException e){return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",null,new ByteArrayInputStream(new byte[0]));}
-                }
-                String scheme=request.getUrl().getScheme();
-                if("http".equals(scheme)||"https".equals(scheme))return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
-                return null;
-            }
-            @Override public void onPageFinished(WebView v,String url){hideSystemUI();if(url.equals("https://appassets.androidplatform.net/assets/index.html"))announceControllers();if(url.equals("https://appassets.androidplatform.net/assets/index.html"))getSharedPreferences("deployment",0).edit().putBoolean("page_loaded",true).apply();}
-        });
+        web.setWebViewClient(hallClient());
         web.setWebChromeClient(new WebChromeClient(){
             @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> callback,FileChooserParams params){
                 if(chooser!=null)chooser.onReceiveValue(null);
@@ -119,6 +104,35 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
     void legacyFileFinished(Uri uri){if(chooser!=null){chooser.onReceiveValue(uri==null?null:new Uri[]{uri});chooser=null;}}
     String legacyBackupData(){return pendingBackup;}
     void legacyBackupFinished(boolean ok){pendingBackup=null;js("Arcade.backupResult("+ok+")");if(!ok)Toast.makeText(this,"备份未保存，请检查存储权限和空间",Toast.LENGTH_LONG).show();}
+    static final String HALL_URL="https://appassets.androidplatform.net/assets/index.html";
+    private WebViewClient hallClient(){return android.os.Build.VERSION.SDK_INT>=26?new HallClient26():new HallClient();}
+    private class HallClient extends WebViewClient{
+        @Override public boolean shouldOverrideUrlLoading(WebView v,String url){return !(url.startsWith("file:///android_asset/")||url.startsWith("https://appassets.androidplatform.net/assets/"));}
+        @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest request){
+            String address=request.getUrl().toString();
+            if(address.startsWith("https://appassets.androidplatform.net/assets/")){
+                String asset=request.getUrl().getPath().substring("/assets/".length());
+                if(asset.contains("..")||asset.startsWith("/"))return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
+                String mime=asset.endsWith(".js")?"text/javascript":asset.endsWith(".css")?"text/css":asset.endsWith(".html")?"text/html":asset.endsWith(".wasm")?"application/wasm":asset.endsWith(".svg")?"image/svg+xml":asset.endsWith(".png")?"image/png":asset.endsWith(".ttf")?"font/ttf":"application/octet-stream";
+                try{return new WebResourceResponse(mime,(mime.startsWith("text/")?"UTF-8":null),getAssets().open(asset));}catch(IOException e){return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",null,new ByteArrayInputStream(new byte[0]));}
+            }
+            String scheme=request.getUrl().getScheme();
+            if("http".equals(scheme)||"https".equals(scheme))return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
+            return null;
+        }
+        @Override public void onPageFinished(WebView v,String url){hideSystemUI();if(HALL_URL.equals(url)){announceControllers();getSharedPreferences("deployment",0).edit().putBoolean("page_loaded",true).apply();}}
+    }
+    /**
+     * Android 8 起 WebView 渲染进程可能被系统回收。此时当前 WebView 实例不可再用，
+     * 不处理就会永久停在灰/白画面；重建 Activity 才能恢复。
+     */
+    private class HallClient26 extends HallClient{
+        @Override public boolean onRenderProcessGone(WebView v,android.webkit.RenderProcessGoneDetail detail){
+            android.util.Log.w("ArcadeHall","WebView renderer gone, crashed="+(detail!=null&&detail.didCrash()));
+            if(!isFinishing())runOnUiThread(new Runnable(){public void run(){Toast.makeText(MainActivity.this,"大厅界面已重新载入",Toast.LENGTH_SHORT).show();recreate();}});
+            return true;
+        }
+    }
     private void hideSystemUI(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE);}
     private void js(final String value){if(web!=null)web.post(new Runnable(){public void run(){if(web!=null)web.evaluateJavascript("if(window.Arcade){"+value+"}",null);}});}
     @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)hideSystemUI();else js("Arcade.lifecyclePause()");}
@@ -213,6 +227,24 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
         @JavascriptInterface public void cancelPackImport(){resources.cancel();}
         @JavascriptInterface public void setSmoothing(boolean value){nativeNes.setSmoothing(value);}
         @JavascriptInterface public String fetchUpdate(String url){try{return new String(HallUpdates.download(url,2097152),"UTF-8");}catch(Exception e){return "{\"error\":\"更新清单无法读取，请检查网络后重试\"}";}}
+        /**
+         * 后台线程读取更新清单：GitHub 不通或很慢时只影响这一个线程，
+         * 不再阻塞 WebView 的 JS 主线程（同步桥调用会让整个大厅卡死）。
+         */
+        @JavascriptInterface public void fetchUpdateAsync(final String url){
+            if(url==null||!url.startsWith("https://")){deliverUpdate("{\"error\":\"更新地址无效\"}");return;}
+            new Thread(new Runnable(){public void run(){String body;
+                try{body=new String(HallUpdates.download(url,2097152),"UTF-8");}
+                catch(Exception e){try{body=new JSONObject().put("error","更新清单无法读取，请检查网络后重试").toString();}catch(Exception ignored){body="{\"error\":\"更新清单无法读取\"}";}}
+                deliverUpdate(body);
+            }},"hall-update-check").start();
+        }
+        private void deliverUpdate(final String body){
+            final WebView target=web;
+            if(target==null)return;
+            target.post(new Runnable(){public void run(){if(web!=target)return;target.evaluateJavascript("window.Arcade&&Arcade.updateManifest&&Arcade.updateManifest("+JSONObject.quote(body)+");",null);}});
+        }
+
         @JavascriptInterface public String prepareAppUpdate(String json){return HallUpdates.prepare(MainActivity.this,json);}
         @JavascriptInterface public void beginAppUpdate(String json){HallUpdates.begin(MainActivity.this,json);}
         @JavascriptInterface public String appUpdateStatus(){return HallUpdates.status(MainActivity.this);}

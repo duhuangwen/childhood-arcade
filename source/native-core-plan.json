@@ -1,0 +1,31 @@
+{
+  "note": "构建时决定打进 APK 的原生内核。required 覆盖现有 v2.0 资源包与全部内置游戏；extension 仅服务 9 款 resourcePackOnly 的扩展街机（mslugdg/mslug2dg/mslug3g/mslug3v/mslug5dg/mslug5w/mslug3lw/sf2ce/ssf2），默认不打包，需要时给 build-v21.py 加 --include-extension-cores。",
+  "required": {
+    "armeabi-v7a": [
+      "libfceumm.so",
+      "libsnes9x2005.so",
+      "libsnes9x2005plus.so",
+      "libpicodrive.so",
+      "libmgba.so",
+      "libarcade.so",
+      "libjnidispatch.so"
+    ],
+    "arm64-v8a": [
+      "libfceumm.so",
+      "libsnes9x2005.so",
+      "libsnes9x2005plus.so",
+      "libpicodrive.so",
+      "libmgba.so",
+      "libarcade.so",
+      "libjnidispatch.so"
+    ]
+  },
+  "extension": {
+    "armeabi-v7a": ["libfbneo.so", "libfbneo3g.so", "libfbneo5g.so", "libfbneo5w.so"],
+    "arm64-v8a": ["libfbneo.so", "libfbneo3g.so", "libfbneo5g.so", "libfbneo5w.so"]
+  },
+  "extensionGames": [
+    "mslugdg.zip", "mslug2dg.zip", "mslug3g.zip", "mslug3v.zip", "mslug5dg.zip",
+    "mslug5w.zip", "mslug3lw.zip", "sf2ce.zip", "ssf2.zip"
+  ]
+}

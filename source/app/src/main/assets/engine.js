@@ -1,4 +1,4 @@
-(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./vendor/jsnes.min.js'));else root.ArcadeEngine=factory(root.jsnes);}(this,function(jsnes){
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./vendor/jsnes.min.js'));else root.ArcadeEngine=factory(null);}(this,function(jsnes){
   'use strict';
   function Engine(canvas){
     this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false});this.image=this.ctx.createImageData(256,240);this.running=false;this.frames=0;this.volume=0.7;this.last=0;this.credit=0;this.rom=null;this.hash=null;this.audio=null;this.audioError=null;this.onError=null;
@@ -21,7 +21,7 @@
   };
   Engine.prototype.load=function(binary,hash){
     this.pause();this.rom=binary;this.hash=hash;this.frames=0;var self=this;
-    this.nes=new jsnes.NES({sampleRate:this.audio?this.audio.sampleRate:44100,onFrame:function(frame){var d=self.image.data;for(var i=0;i<61440;i++){var c=frame[i],p=i*4;d[p]=c&255;d[p+1]=(c>>8)&255;d[p+2]=(c>>16)&255;d[p+3]=255;}self.ctx.putImageData(self.image,0,0);},onAudioSample:function(l,r){if(self.buffered>30000)return;self.samples[self.write]=l;self.write=(self.write+1)&self.mask;self.samples[self.write]=r;self.write=(self.write+1)&self.mask;self.buffered+=2;}});
+    var J=jsnes||window.jsnes;if(!J)throw new Error('NES 模拟器脚本尚未加载，请稍后重试');this.nes=new J.NES({sampleRate:this.audio?this.audio.sampleRate:44100,onFrame:function(frame){var d=self.image.data;for(var i=0;i<61440;i++){var c=frame[i],p=i*4;d[p]=c&255;d[p+1]=(c>>8)&255;d[p+2]=(c>>16)&255;d[p+3]=255;}self.ctx.putImageData(self.image,0,0);},onAudioSample:function(l,r){if(self.buffered>30000)return;self.samples[self.write]=l;self.write=(self.write+1)&self.mask;self.samples[self.write]=r;self.write=(self.write+1)&self.mask;self.buffered+=2;}});
     this.nes.loadROM(binary);this.nes.frame();this.frames=1;this.releaseAll();
   };
   Engine.prototype.resume=function(){if(!this.nes||this.running)return;this.ensureAudio();this.running=true;this.credit=0;this.last=performance.now();this.raf=requestAnimationFrame(this.tick);};
