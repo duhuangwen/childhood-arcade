@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": "2.1.1",
-  "tag": "v2.1.1",
+  "version": "2.1.2",
+  "tag": "v2.1.2",
   "transport": "provider",
   "apk": {
-    "filename": "childhood-arcade-2.1.1-arm32.apk",
-    "sha256": "74b12e898dd0fba64a89442971673d7f4af077a5528f58f7e4e10ffb536fe7fd",
+    "filename": "childhood-arcade-2.1.2-arm32.apk",
+    "sha256": "d1eff41f84fc51a6026f3275656b90448d9f1417925507659a2d59413416a5a5",
     "bytes": 22885930
   },
   "game_pack": {
@@ -17,13 +17,13 @@
   "repository": "duhuangwen/childhood-arcade",
   "minApi": 21,
   "apk32": {
-    "filename": "childhood-arcade-2.1.1-arm32.apk",
-    "sha256": "74b12e898dd0fba64a89442971673d7f4af077a5528f58f7e4e10ffb536fe7fd",
+    "filename": "childhood-arcade-2.1.2-arm32.apk",
+    "sha256": "d1eff41f84fc51a6026f3275656b90448d9f1417925507659a2d59413416a5a5",
     "bytes": 22885930
   },
   "apk64": {
-    "filename": "childhood-arcade-2.1.1-arm64.apk",
-    "sha256": "40fa46cbc5972bb1423400030c2f38bcda0ee94ef7f67894a3c7dd249347a8d3",
+    "filename": "childhood-arcade-2.1.2-arm64.apk",
+    "sha256": "7e29cfe18cc7a185cea30a6e3593946699db828b7d99c00040be152ba0f2bea6",
     "bytes": 24544796
   },
   "game_pack_v2": {
@@ -32,7 +32,7 @@
     "bytes": 401816775,
     "tag": "v2.0.0"
   },
-  "versionCode": 223,
+  "versionCode": 224,
   "channels": {
     "resources": {
       "schema": 1,
