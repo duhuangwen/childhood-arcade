@@ -23,7 +23,7 @@ root.createUsbLibrary=function(c){
   html+='<p class="usb-status" role="status">'+e(data.label||(data.phase==='scanning'?'正在扫描…':'选择ZIP后检查格式、空间和重复资源。'))+'</p>';
   if(data.unreadable)html+='<p class="usb-note">有 '+Number(data.unreadable)+' 个位置暂时不可读，请检查授权与U盘连接。</p>';
   if(data.limited)html+='<p class="usb-note">本次扫描已达到目录深度、数量或耗时上限。可进入具体目录继续查找。</p>';
-  html+='<div class="usb-file-list">'+data.items.map(function(f){var folder=f.kind==='directory',meta=folder?'文件夹':(f.bytes>=0?size(f.bytes):'大小待检查')+' · '+(f.version?'清单版本 '+f.version+'，待完整检查':'ZIP，待检查');return '<div class="usb-file"><div><strong>'+e(f.name)+'</strong><p>'+e(meta)+'</p><small>'+e(f.location||'')+'</small></div>'+b(folder?'打开':'检查并导入',folder?'usb-folder':'usb-pick',f.id,folder?'':'primary')+'</div>';}).join('')+'</div>';
+  html+='<div class="usb-file-list">'+data.items.map(function(f){var folder=f.kind==='directory',meta=folder?'文件夹':(f.bytes>=0?size(f.bytes):'大小待检查')+' · '+(f.version?'清单版本 '+f.version+'，待完整检查':'ZIP，待检查');return b('<div><strong>'+e(f.name)+'</strong><p>'+e(meta)+'</p><small>'+e(f.location||'')+'</small></div><span class="usb-file-action">'+(folder?'打开':'检查并导入')+'</span>',folder?'usb-folder':'usb-pick',f.id,'usb-file');}).join('')+'</div>';
   if(!data.items.length&&data.phase!=='scanning')html+='<div class="usb-empty"><h4>暂未找到ZIP</h4><p>可把资源ZIP放在U盘根目录或下载文件夹，重新扫描；也可以进入上面的存储位置查找。</p></div>';
   return html;
  }

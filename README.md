@@ -1,6 +1,14 @@
-# 🎮 童年游戏厅 v2.1.1
+# 🎮 童年游戏厅 v2.1.2
 
 让家里的安卓电视，变成全家都能玩的复古游戏厅。
+
+## v2.1.2 更新内容（2026-12-04）
+
+修复电视遥控器在「设置 → 游戏资源 → 从U盘导入」里**选不中资源包**的问题。
+
+- ZIP 候选行改为整行可聚焦的按钮：方向键下移即可落在该行，按 A 直接进入检查与导入，不再需要横跨到最右侧的小按钮。
+- 设置页的方向键导航改为「同栏优先」：在右侧面板内上下移动时不再跳回左侧菜单；面板内没有可去目标时才回退到整页。
+- 只调整焦点与列表结构，资源包格式、检查流程、导入与取消行为均未改变。
 
 ## v2.1.1 更新内容（2026-12-02）
 
@@ -53,10 +61,10 @@
 
 支持 Android 5.0（API 21）及以上的 ARM 电视或盒子：
 
-- [下载 32 位游戏厅 APK](https://github.com/duhuangwen/childhood-arcade/releases/download/v2.1.1/childhood-arcade-2.1.1-arm32.apk)
-- [下载 64 位游戏厅 APK](https://github.com/duhuangwen/childhood-arcade/releases/download/v2.1.1/childhood-arcade-2.1.1-arm64.apk)
+- [下载 32 位游戏厅 APK](https://github.com/duhuangwen/childhood-arcade/releases/download/v2.1.2/childhood-arcade-2.1.2-arm32.apk)
+- [下载 64 位游戏厅 APK](https://github.com/duhuangwen/childhood-arcade/releases/download/v2.1.2/childhood-arcade-2.1.2-arm64.apk)
 - [下载游戏资源包 v2.0（本版沿用）](https://github.com/TT-csk/childhood-arcade/releases/download/v2.0.0/childhood-arcade-games-2.0.0.zip)
-- [查看版本附件及文件校验值](https://github.com/TT-csk/childhood-arcade/releases/tag/v2.1.0)
+- [查看版本附件及文件校验值](https://github.com/duhuangwen/childhood-arcade/releases/tag/v2.1.2)
 
 **已有用户请沿用原来的架构覆盖升级。** 已安装 1.0 的用户优先选择 32 位版；部分旧即时存档不能直接由 64 位核心读取。两版使用相同包名，不要卸载旧版来解决更新或签名问题，以免删除本机数据。
 
